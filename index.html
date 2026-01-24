@@ -3,16 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
+  <style>
+        /* 전체 레이아웃 중앙 정렬 */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            font-family: 'Malgun Gothic', sans-serif;
+            margin: 0;
+        }
+
+        /* 캔버스 스타일: 그림자와 테두리로 입체감 부여 */
+        #rouletteCanvas {
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        /* 게이지 바 컨테이너 */
+        #gaugeContainer {
+            width: 300px;
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 실제 게이지: 파란색 그라데이션 */
+        #powerGauge {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.1s ease-out;
+        }
+
+        /* 스핀 버튼 스타일 */
+        #spinButton {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff4757;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        #spinButton:active {
+            transform: scale(0.95);
+            background-color: #ff6b81;
+        }
+
+        /* 안내 문구 */
+        .instruction {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+  </style>
   <title>생일 선물 룰렛 돌리기</title>
 </head>
 <body>
   <canvas id="rouletteCanvas" width="400" height="400"></canvas>
+
+  <div id="gaugeContainer">
+    <div id="powerGauge"></div>
+  </div>
+
+  <button id="spinButton">꾹 눌렀다 떼세요!</button>
+  <p class="instruction">오래 누를수록 더 빠르게 돌아갑니다.</p>
   <div id="gaugeContainer" style="width: 100%; height: 20px; background: lightgray; margin-top: 10px;">
       <div id="powerGauge" style="height: 100%; width: 0; background: red;"></div>
   </div>
   <button id="spinButton">룰렛 돌리기</button>
   <script src="roulette.js"></script>
-
-
 </body>
 </html>
