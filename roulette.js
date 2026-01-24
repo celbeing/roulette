@@ -3,29 +3,33 @@ const ctx = canvas.getContext("2d");
 const button = document.getElementById("spinButton");
 const gauge = document.getElementById("powerGauge");
 
-const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'); // 딸깍 소리
-const winSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');  // 당첨 소리
-tickSound.volume = 0.5;
+// --- [수정] 오디오 설정 및 잠금 해제 로직 ---
+const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3');
+const winSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');
+tickSound.volume = 0.4;
 winSound.volume = 0.7;
 
-let lastTickAngle = 0; // 마지막으로 소리가 난 각도 저장용
+// 브라우저 정책 해결을 위한 함수
+function unlockAudio() {
+    tickSound.play().then(() => { tickSound.pause(); tickSound.currentTime = 0; }).catch(() => {});
+    winSound.play().then(() => { winSound.pause(); winSound.currentTime = 0; }).catch(() => {});
+}
+
+let lastTickAngle = 0; 
 
 const prizes = [
-    { label: "다이소 1만원", amount: 10000, angle: 41 },
-    { label: "올리브영 1만원", amount: 10000, angle: 41 },
-    { label: "프랭크 버거 세트", amount: 10000, angle: 41 },
-    { label: "싸이버거 세트", amount: 10000, angle: 41 },
-    { label: "GS25 1만원", amount: 5000, angle: 41 },
-    { label: "메가커피 1만원", amount: 10000, angle: 41 },
-    { label: "베라 1만원", amount: 10000, angle: 41 },
-    { label: "카톡 선물하기 1만원", amount: 10000, angle: 41 },
-    { label: "카톡 선물하기 2만원", amount: 10000, angle: 32 }
+    { label: "다이소 1만원", angle: 41 },
+    { label: "올리브영 1만원", angle: 41 },
+    { label: "프랭크 버거 세트", angle: 41 },
+    { label: "싸이버거 세트", angle: 41 },
+    { label: "GS25 1만원", angle: 41 },
+    { label: "메가커피 1만원", angle: 41 },
+    { label: "베라 1만원", angle: 41 },
+    { label: "카톡 선물하기 1만원", angle: 41 },
+    { label: "카톡 선물하기 2만원", angle: 32 }
 ];
 
-const sections = prizes.map(prize => ({
-    label: prize.label,
-    angle: prize.angle
-}));
+const sections = prizes; // 굳이 다시 맵핑할 필요 없이 바로 사용 가능
 
 let rotationAngle = 0;
 let spinning = false;
@@ -38,30 +42,28 @@ function drawRoulette() {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
     const radius = canvas.width / 2 - 20;
-    let startAngle = 0; // 초기 각도 0부터 시작하도록 조정
+    let startAngle = 0; 
     
-    // 1. 외곽 테두리 및 그림자 효과
+    // 외곽 테두리
     ctx.shadowBlur = 15;
     ctx.shadowColor = "rgba(0,0,0,0.2)";
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius + 10, 0, Math.PI * 2);
-    ctx.fillStyle = "#333"; // 테두리 색상
+    ctx.fillStyle = "#333";
     ctx.fill();
-    ctx.shadowBlur = 0; // 내부 요소에는 그림자 제거
+    ctx.shadowBlur = 0;
 
     sections.forEach((section, index) => {
         const sliceAngle = (section.angle * Math.PI / 180);
         const endAngle = startAngle + sliceAngle;
         
-        // 2. 부채꼴 그리기 (그라데이션 추가)
         ctx.beginPath();
         ctx.moveTo(centerX, centerY);
         ctx.arc(centerX, centerY, radius, startAngle, endAngle);
         
-        // 입체감을 위한 그라데이션
         const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
-        gradient.addColorStop(0, `hsl(${index * 139}, 80%, 85%)`);
-        gradient.addColorStop(1, `hsl(${index * 139}, 70%, 65%)`);
+        gradient.addColorStop(0, `hsl(${index * 40}, 80%, 85%)`); // 색상 간격을 조정
+        gradient.addColorStop(1, `hsl(${index * 40}, 70%, 65%)`);
         
         ctx.fillStyle = gradient;
         ctx.fill();
@@ -69,33 +71,28 @@ function drawRoulette() {
         ctx.lineWidth = 2;
         ctx.stroke();
         
-        // 3. 텍스트 스타일링
         ctx.save();
         ctx.translate(centerX, centerY);
         ctx.rotate(startAngle + sliceAngle / 2);
         ctx.fillStyle = "#222";
         ctx.font = "bold 13px 'Malgun Gothic', sans-serif";
-        ctx.textAlign = "right"; // 오른쪽 정렬 후 밀어내기
+        ctx.textAlign = "right";
         ctx.fillText(section.label, radius - 20, 0); 
         ctx.restore();
         
         startAngle = endAngle;
     });
 
-    // 4. 중앙 장식(핀)
     ctx.beginPath();
     ctx.arc(centerX, centerY, 15, 0, Math.PI * 2);
     ctx.fillStyle = "white";
     ctx.fill();
     ctx.stroke();
 }
-drawRoulette();
 
 function drawArrow() {
     const centerX = canvas.width / 2;
     ctx.save();
-    
-    // 화살표 디자인 개선
     ctx.shadowBlur = 5;
     ctx.shadowColor = "rgba(0,0,0,0.5)";
     ctx.fillStyle = "#FF4500";
@@ -104,11 +101,11 @@ function drawArrow() {
     ctx.lineTo(centerX + 15, 0);
     ctx.lineTo(centerX, 35);
     ctx.fill();
-    
     ctx.restore();
 }
 
 button.addEventListener("mousedown", () => {
+    unlockAudio(); // [추가] 클릭 시 오디오 잠금 해제
     holdTime = Date.now();
     gaugeValue = 0;
     gaugeRunning = true;
@@ -116,17 +113,13 @@ button.addEventListener("mousedown", () => {
 });
 
 button.addEventListener("mouseup", () => {
+    if (spinning) return; // 이미 돌아가고 있으면 중복 실행 방지
     let duration = Date.now() - holdTime;
-    speed = duration / 20;
-    if (speed > 5) {
-        spinning = true;
-        rotateWheel();
-    }
-    else {
-      speed = Math.random() * 10 + 5;
-      spinning = true;
-      rotateWheel();
-    }
+    speed = Math.min(duration / 15, 50); // 너무 빠르지 않게 제한
+    if (speed < 5) speed = Math.random() * 10 + 10;
+    
+    spinning = true;
+    rotateWheel();
     gaugeRunning = false;
 });
 
@@ -137,24 +130,29 @@ function updateGauge() {
     requestAnimationFrame(updateGauge);
 }
 
-// rotateWheel의 감속 로직을 조금 더 부드럽게 (옵션)
 function rotateWheel() {
     if (!spinning) return;
+    
     rotationAngle = (rotationAngle + speed) % 360;
 
-    // [추가] 딸깍 소리 로직: 특정 각도(예: 20도)를 지날 때마다 소리 재생
-    if (Math.abs(rotationAngle - lastTickAngle) > 20) {
-        tickSound.currentTime = 0; // 소리 겹침 방지
-        tickSound.play().catch(() => {}); // 브라우저 정책 대응
-        lastTickAngle = rotationAngle;
+    // --- [수정] 딸깍 소리 로직 개선 ---
+    // 룰렛의 각 칸(약 40도)을 지날 때마다 소리가 나도록 조정
+    let currentTickSection = Math.floor(rotationAngle / 20); 
+    let lastTickSection = Math.floor(lastTickAngle / 20);
+
+    if (currentTickSection !== lastTickSection) {
+        const tick = tickSound.cloneNode(); // 소리 겹침 허용
+        tick.volume = 0.2;
+        tick.play().catch(() => {});
     }
+    lastTickAngle = rotationAngle;
     
-    // 자연스러운 감속 (0.985 정도로 조정)
     speed *= 0.985; 
 
-    if (speed < 0.05) {
+    if (speed < 0.1) {
         spinning = false;
-        setTimeout(determinePrize, 200); // 멈추고 살짝 뒤에 알림
+        gauge.style.width = "0%"; // 게이지 초기화
+        setTimeout(determinePrize, 200);
         return;
     }
     drawRotatedRoulette();
@@ -173,53 +171,30 @@ function drawRotatedRoulette() {
 }
 
 function determinePrize() {
-    let winAngle = (360 - rotationAngle + 270) % 360;
+    let winAngle = (360 - (rotationAngle % 360) + 270) % 360;
     let cumulativeAngle = 0;
     
     for (let i = 0; i < sections.length; i++) {
         cumulativeAngle += sections[i].angle;
         if (winAngle <= cumulativeAngle) {
-            // [추가] 당첨 소리 재생
-            winSound.play().catch(() => {});
+            winSound.play().catch(() => {}); // 당첨 소리
             
-            // --- 고급 콘페티 효과 시작 ---
-            const duration = 2 * 1000; // 2초 동안 발사
+            // 고급 콘페티 효과
+            const duration = 2000;
             const end = Date.now() + duration;
-
             (function frame() {
-                // 왼쪽에서 쏘기
-                confetti({
-                    particleCount: 2,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0, y: 0.7 },
-                    colors: ['#ff4757', '#ffa502']
-                });
-                // 오른쪽에서 쏘기
-                confetti({
-                    particleCount: 2,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1, y: 0.7 },
-                    colors: ['#1e90ff', '#2ed573']
-                });
-
-                // 시간이 다 될 때까지 반복
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
+                confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0, y: 0.7 } });
+                confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1, y: 0.7 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
             }());
-            // --- 고급 콘페티 효과 끝 ---
 
-            // 당첨 알림창 (콘페티가 시작된 후 약간 뒤에 띄움)
             setTimeout(() => {
                 alert(`🎊 당첨을 축하합니다! : [${sections[i].label}] 🎊`);
-            }, 700);
-            
+            }, 500);
             return;
         }
     }
 }
 
+drawRoulette();
 drawArrow();
-
