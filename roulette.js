@@ -4,16 +4,15 @@ const button = document.getElementById("spinButton");
 const gauge = document.getElementById("powerGauge");
 
 const prizes = [
-    { label: "올리브영 상품권", amount: 10000, angle: 36 },
-    { label: "언빌리버블 버거 세트", amount: 10000, angle: 36 },
-    { label: "허쉬 초콜릿칩 쿠키", amount: 10000, angle: 36 },
-    { label: "배라 파인트", amount: 10000, angle: 36 },
-    { label: "맘스터치 싸이버거 단품", amount: 5000, angle: 48 },
-    { label: "GS25 1만원", amount: 10000, angle: 36 },
-    { label: "다이소 1만원", amount: 10000, angle: 36 },
-    { label: "메가커피 1만원", amount: 10000, angle: 36 },
-    { label: "머그컵, 인형키링 세트", amount: 10000, angle: 36 },
-    { label: "카톡선물하기 15000원", amount: 15000, angle: 24 }
+    { label: "다이소 1만원", amount: 10000, angle: 41 },
+    { label: "올리브영 1만원", amount: 10000, angle: 41 },
+    { label: "프랭크 버거 세트", amount: 10000, angle: 41 },
+    { label: "싸이버거 세트", amount: 10000, angle: 41 },
+    { label: "GS25 1만원", amount: 5000, angle: 41 },
+    { label: "메가커피 1만원", amount: 10000, angle: 41 },
+    { label: "베라 1만원", amount: 10000, angle: 41 },
+    { label: "카톡 선물하기 1만원", amount: 10000, angle: 41 },
+    { label: "카톡 선물하기 2만원", amount: 10000, angle: 32 }
 ];
 
 const sections = prizes.map(prize => ({
@@ -160,13 +159,47 @@ function drawRotatedRoulette() {
 }
 
 function determinePrize() {
-    let adjustedDegrees = rotationAngle % 360;
-    let cumulativeAngle = 0
+    let winAngle = (360 - rotationAngle + 270) % 360;
+    let cumulativeAngle = 0;
     
-    for (let i = sections.length - 1; i >= 0; i--) { // 역순으로 확인
+    for (let i = 0; i < sections.length; i++) {
         cumulativeAngle += sections[i].angle;
-        if (adjustedDegrees < cumulativeAngle) {
-            alert(`당첨: ${sections[i].label}!`);
+        if (winAngle <= cumulativeAngle) {
+            
+            // --- 고급 콘페티 효과 시작 ---
+            const duration = 2 * 1000; // 2초 동안 발사
+            const end = Date.now() + duration;
+
+            (function frame() {
+                // 왼쪽에서 쏘기
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.7 },
+                    colors: ['#ff4757', '#ffa502']
+                });
+                // 오른쪽에서 쏘기
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.7 },
+                    colors: ['#1e90ff', '#2ed573']
+                });
+
+                // 시간이 다 될 때까지 반복
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+            // --- 고급 콘페티 효과 끝 ---
+
+            // 당첨 알림창 (콘페티가 시작된 후 약간 뒤에 띄움)
+            setTimeout(() => {
+                alert(`🎊 당첨을 축하합니다! : [${sections[i].label}] 🎊`);
+            }, 700);
+            
             return;
         }
     }
