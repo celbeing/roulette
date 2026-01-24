@@ -6,13 +6,24 @@ const gauge = document.getElementById("powerGauge");
 // --- [수정] 오디오 설정 및 잠금 해제 로직 ---
 const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3');
 const winSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');
+tickSound.load();
+winSound.load();
+tickSound.addEventListener('canplaythrough', () => console.log("Tick sound loaded!"), false);
+winSound.addEventListener('canplaythrough', () => console.log("Win sound loaded!"), false);
 tickSound.volume = 0.4;
 winSound.volume = 0.7;
 
 // 브라우저 정책 해결을 위한 함수
 function unlockAudio() {
-    tickSound.play().then(() => { tickSound.pause(); tickSound.currentTime = 0; }).catch(() => {});
-    winSound.play().then(() => { winSound.pause(); winSound.currentTime = 0; }).catch(() => {});
+    // 빈 재생을 통해 브라우저의 오디오 차단을 해제합니다.
+    const promise1 = tickSound.play();
+    if (promise1 !== undefined) {
+        promise1.then(() => { tickSound.pause(); tickSound.currentTime = 0; }).catch(e => console.log("Unlock failed:", e));
+    }
+    const promise2 = winSound.play();
+    if (promise2 !== undefined) {
+        promise2.then(() => { winSound.pause(); winSound.currentTime = 0; }).catch(e => console.log("Unlock failed:", e));
+    }
 }
 
 let lastTickAngle = 0; 
