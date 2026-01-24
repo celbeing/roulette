@@ -3,6 +3,13 @@ const ctx = canvas.getContext("2d");
 const button = document.getElementById("spinButton");
 const gauge = document.getElementById("powerGauge");
 
+const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'); // 딸깍 소리
+const winSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');  // 당첨 소리
+tickSound.volume = 0.5;
+winSound.volume = 0.7;
+
+let lastTickAngle = 0; // 마지막으로 소리가 난 각도 저장용
+
 const prizes = [
     { label: "다이소 1만원", amount: 10000, angle: 41 },
     { label: "올리브영 1만원", amount: 10000, angle: 41 },
@@ -134,6 +141,13 @@ function updateGauge() {
 function rotateWheel() {
     if (!spinning) return;
     rotationAngle = (rotationAngle + speed) % 360;
+
+    // [추가] 딸깍 소리 로직: 특정 각도(예: 20도)를 지날 때마다 소리 재생
+    if (Math.abs(rotationAngle - lastTickAngle) > 20) {
+        tickSound.currentTime = 0; // 소리 겹침 방지
+        tickSound.play().catch(() => {}); // 브라우저 정책 대응
+        lastTickAngle = rotationAngle;
+    }
     
     // 자연스러운 감속 (0.985 정도로 조정)
     speed *= 0.985; 
@@ -165,6 +179,8 @@ function determinePrize() {
     for (let i = 0; i < sections.length; i++) {
         cumulativeAngle += sections[i].angle;
         if (winAngle <= cumulativeAngle) {
+            // [추가] 당첨 소리 재생
+            winSound.play().catch(() => {});
             
             // --- 고급 콘페티 효과 시작 ---
             const duration = 2 * 1000; // 2초 동안 발사
