@@ -4,6 +4,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
+  <title>생일 선물 룰렛 돌리기</title>
   <style>
         /* 전체 레이아웃 중앙 정렬 */
         body {
@@ -70,7 +71,6 @@
             font-size: 14px;
         }
   </style>
-  <title>생일 선물 룰렛 돌리기</title>
 </head>
 <body>
   <canvas id="rouletteCanvas" width="400" height="400"></canvas>
@@ -81,10 +81,6 @@
 
   <button id="spinButton">꾹 눌렀다 떼세요!</button>
   <p class="instruction">오래 누를수록 더 빠르게 돌아갑니다.</p>
-  <div id="gaugeContainer" style="width: 100%; height: 20px; background: lightgray; margin-top: 10px;">
-      <div id="powerGauge" style="height: 100%; width: 0; background: red;"></div>
-  </div>
-  <button id="spinButton">룰렛 돌리기</button>
   <script src="roulette.js"></script>
 </body>
 </html>
